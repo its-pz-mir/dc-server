@@ -16,6 +16,7 @@ async function parseRegistryDocumentWithAI(fileBuffer, mimeType) {
       2. Extract the exact neighborhood / area / road name in Lahore (e.g., "Islampura", "Sant Nagar", "Sabzazar Block H").
       3. Extract land dimensions (Kanal, Marla, Sq.Ft).
       4. Determine property classification ("Residential" or "Commercial").
+      5. Try to find the lowest-level location keywords (e.g., "Town", "Area Name" , "Road Name", "Mohalla") for search purposes and try to find the location keywords below city and below towns and also below circles if possible.
 
       Return JSON ONLY:
       {
