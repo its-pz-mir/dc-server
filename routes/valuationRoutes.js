@@ -1,21 +1,30 @@
 const express = require('express');
+const multer = require('multer');
 const router = express.Router();
 
+const parseController = require('../controllers/parseController');
 const searchController = require('../controllers/searchController');
 const calculationController = require('../controllers/calculationController');
 const pdfController = require('../controllers/pdfController');
-const parseController = require('../controllers/parseController');
+const registryParserController = require('../controllers/registryParserController');
 
-// 1. Search endpoint (GET) - Handles AI parsing & matching
+const upload = multer({ limits: { fileSize: 10 * 1024 * 1024 } }); // 10MB limit
+
+// AI Address Parsing (Text Input Clean Up)
+router.get('/parse-address', parseController.parseAndValidateAddress);
+
+// Registry OCR Location Parser (Isolated File Upload)
+router.post(
+  '/parse-registry', 
+  upload.single('registry_doc'), 
+  registryParserController.parseRegistryLocationOnly
+);
+
+// DB Search Engine (Same controller executes for both Text & Registry Extracted Query)
 router.get('/search', searchController.searchProperties);
 
-// 2. Calculation endpoint (POST) - Computes final numbers for a selected ID
+// Calculation & PDF Streams
 router.post('/calculate', calculationController.calculateValuation);
-
-// 3. PDF download endpoint (POST) - Streams the professional expenditure PDF
 router.post('/download-pdf', pdfController.generateRegistryPdf);
-
-// New dedicated route for AI address parsing & validation loading state on frontend
-router.get('/parse-address', parseController.parseAndValidateAddress);
 
 module.exports = router;
